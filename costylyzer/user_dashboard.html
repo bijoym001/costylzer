@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Costylyzer</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"><span class="toast-dot"></span><span id="toast-msg"></span></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">Costylyzer<span class="logo-dot">.</span></div>
+    <div class="nav-links">
+      <a onclick="scrollToSection('dashboard')">Dashboard</a>
+      <a onclick="scrollToSection('features')">Features</a>
+      <a onclick="scrollToSection('trending-section')">Trending</a>
+      <a onclick="scrollToSection('coupons-section')">Coupons</a>
+      <a onclick="switchTab('watchlist')" id="watchlist-link">Watchlist <span id="wl-count" style="background:rgba(124,110,245,0.15);color:#a89cf7;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px;">0</span></a>
+      <div class="user-menu" id="userMenu">
+        <span id="userGreeting">Welcome back!</span>
+        <button onclick="showProfile()" class="nav-link">Profile</button>
+        <button onclick="logout()" class="nav-link">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD HERO -->
+  <div class="hero" id="dashboard">
+    <div class="grid-bg"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-badge">Welcome back, <span id="userName">User</span>!</div>
+    <h1>
+      Your <span class="accent-word">Personal</span><br>
+      Price Intelligence Hub
+    </h1>
+    <p class="hero-sub">Track your saved products, get personalized alerts, and discover deals tailored just for you.</p>
+
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-bar" id="main-search"
+        placeholder="Search iPhone 15, Samsung TV, Nike Air Max..." />
+      <button class="search-btn" onclick="doSearch()">Analyze →</button>
+    </div>
+    <div class="search-tags">
+      <span class="search-tag" onclick="quickSearch('iPhone 15 Pro')">iPhone 15 Pro</span>
+      <span class="search-tag" onclick="quickSearch('Samsung S24')">Samsung S24</span>
+      <span class="search-tag" onclick="quickSearch('Sony WH-1000XM5')">Sony WH-1000XM5</span>
+      <span class="search-tag" onclick="quickSearch('MacBook Air M2')">MacBook Air M2</span>
+      <span class="search-tag" onclick="quickSearch('Nike Air Max')">Nike Air Max</span>
+    </div>
+
+    <!-- USER STATS -->
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-num" id="userWatchlistCount">0</div>
+        <div class="stat-label">Products Watched</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="userAlertsCount">0</div>
+        <div class="stat-label">Active Alerts</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="userSavings">₹0</div>
+        <div class="stat-label">Potential Savings</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="userSearches">0</div>
+        <div class="stat-label">Searches This Month</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER PROFILE SECTION -->
+  <div class="section" id="profile-section" style="display: none;">
+    <div class="section-label">Your Profile</div>
+    <div class="section-title">Account Settings & Preferences</div>
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <span id="userInitial">U</span>
+        </div>
+        <div>
+          <div class="profile-name" id="profileName">User Name</div>
+          <div class="profile-email" id="profileEmail">user@example.com</div>
+        </div>
+      </div>
+      <div class="profile-content">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" id="editName" value="User Name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" id="editEmail" value="user@example.com" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Currency</label>
+          <select class="form-input" id="editCurrency">
+            <option value="INR">INR (₹)</option>
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notifications</label>
+          <label class="toggle">
+            <input type="checkbox" id="editNotifications" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <button class="btn-primary" onclick="updateProfile()">Update Profile</button>
+        <button class="btn-secondary" onclick="changePassword()">Change Password</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div style="max-width:1200px;margin:0 auto;padding:0 40px 80px;">
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('compare')" id="tab-compare">Price Compare</button>
+      <button class="tab-btn" onclick="switchTab('watchlist')" id="tab-watchlist">My Watchlist <span id="wl-count-tab" style="background:rgba(124,110,245,0.15);color:#a89cf7;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px;">0</span></button>
+      <button class="tab-btn" onclick="switchTab('alerts')" id="tab-alerts">My Alerts <span id="alerts-count" style="background:rgba(255,107,53,0.15);color:#ffb347;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px;">0</span></button>
+      <button class="tab-btn" onclick="switchTab('coupons')" id="tab-coupons">Coupons</button>
+      <button class="tab-btn" onclick="switchTab('trending')" id="tab-trending">Trending</button>
+      <button class="tab-btn" onclick="switchTab('grocery')" id="tab-grocery">Grocery</button>
+      <button class="tab-btn" onclick="switchTab('cab')" id="tab-cab">Cab</button>
+    </div>
+
+    <!-- COMPARE TAB -->
+    <div class="tab-content active" id="tab-content-compare">
+
+      <!-- RESULTS SECTION (hidden until search) -->
+      <div id="results-section">
+        <div class="results-header">
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;" id="results-title">Results</div>
+            <div class="results-meta" id="results-meta">Comparing across 50+ stores...</div>
+          </div>
+          <div class="sort-tabs">
+            <button class="sort-tab active" onclick="sortResults('price')">Lowest Price</button>
+            <button class="sort-tab" onclick="sortResults('discount')">Best Discount</button>
+            <button class="sort-tab" onclick="sortResults('rating')">Top Rated</button>
+          </div>
+        </div>
+
+        <!-- AI Advisor -->
+        <div class="ai-card" id="ai-card">
+          <div class="ai-header">
+            <div class="ai-icon">🤖</div>
+            <div>
+              <div class="ai-title">AI Price Advisor</div>
+              <div class="ai-subtitle">Personalized analysis for <span id="aiUserName">you</span></div>
+            </div>
+            <button class="btn-realtime" id="realtime-btn" onclick="refreshRealtimePrices()" disabled>
+              🔄 Refresh Real-time Prices
+            </button>
+          </div>
+          <div class="ai-response" id="ai-response">
+            <div class="ai-typing"><span></span><span></span><span></span></div>
+          </div>
+          <div class="ai-ask-row" id="ai-chips">
+            <span class="ai-chip" onclick="askAI('Is this a good time to buy?')">⏱ Is now a good time to buy?</span>
+            <span class="ai-chip" onclick="askAI('What are the price trend patterns?')">📈 Price trend patterns</span>
+            <span class="ai-chip" onclick="askAI('Which store is most reliable?')">🏪 Most reliable store?</span>
+            <span class="ai-chip" onclick="askAI('Should I wait for a sale?')">🎯 Wait for a sale?</span>
+          </div>
+        </div>
+
+        <!-- Price History Chart -->
+        <div class="history-card">
+          <div class="chart-title">
+            <span>Price History</span>
+            <div class="chart-period">
+              <button class="chart-btn active" onclick="changePeriod(this,'1M')">1M</button>
+              <button class="chart-btn" onclick="changePeriod(this,'3M')">3M</button>
+              <button class="chart-btn" onclick="changePeriod(this,'6M')">6M</button>
+              <button class="chart-btn" onclick="changePeriod(this,'1Y')">1Y</button>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+          <div class="chart-stats" id="chart-stats">
+            <div class="chart-stat">
+              <div class="chart-stat-label">All-time Low</div>
+              <div class="chart-stat-val val-low" id="stat-low">—</div>
+            </div>
+            <div class="chart-stat">
+              <div class="chart-stat-label">All-time High</div>
+              <div class="chart-stat-val val-high" id="stat-high">—</div>
+            </div>
+            <div class="chart-stat">
+              <div class="chart-stat-label">Current</div>
+              <div class="chart-stat-val val-now" id="stat-current">—</div>
+            </div>
+            <div class="chart-stat">
+              <div class="chart-stat-label">Drop from High</div>
+              <div class="chart-stat-val val-low" id="stat-drop">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Price Cards -->
+        <div class="price-grid" id="price-grid"></div>
+      </div>
+
+      <!-- Empty state -->
+      <div id="empty-compare" style="text-align:center;padding:80px 20px;">
+        <div style="font-size:56px;margin-bottom:16px;">🔍</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;">Search any product
+        </div>
+        <div style="font-size:14px;color:var(--text2);">Enter a product name above to compare prices across 50+ stores
+          instantly.</div>
+      </div>
+    </div>
+
+    <!-- WATCHLIST TAB -->
+    <div class="tab-content" id="tab-content-watchlist">
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;">Your Watchlist</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:24px;">Get notified when prices drop on your tracked
+        products.</div>
+      <div id="watchlist-container">
+        <div class="watchlist-empty">
+          <div class="watchlist-icon">👁️</div>
+          <div>No products tracked yet.</div>
+          <div style="margin-top:6px;color:var(--text3)">Click the 👁 icon on any product to start watching.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS TAB -->
+    <div class="tab-content" id="tab-content-alerts">
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;">Your Price Alerts</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:24px;">Active alerts for price drops.</div>
+      <div id="alerts-container">
+        <div class="alerts-empty">
+          <div class="alerts-icon">🔔</div>
+          <div>No active alerts.</div>
+          <div style="margin-top:6px;color:var(--text3)">Set alerts on products to get notified of price drops.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COUPONS TAB -->
+    <div class="tab-content" id="tab-content-coupons">
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;">Active Coupons</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:24px;">Verified discount codes updated daily.</div>
+      <div class="coupon-grid" id="coupon-grid"></div>
+    </div>
+
+    <!-- TRENDING TAB -->
+    <div class="tab-content" id="tab-content-trending">
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;">Trending Products
+      </div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:24px;">Most searched and tracked items right now.
+      </div>
+      <div class="trending-list" id="trending-list"></div>
+    </div>
+
+    <!-- GROCERY TAB -->
+    <div class="tab-content" id="tab-content-grocery">
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;">Grocery Price Compare
+      </div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:24px;">Compare grocery prices across Blinkit, Zepto,
+        Swiggy Instamart, BigBasket, and JioMart.</div>
+      <div class="search-container" style="margin-bottom:20px;">
+        <input type="text" id="grocery-search" class="search-bar"
+          placeholder="Search grocery item (e.g., tata salt 1kg, amul butter 500g)" />
+        <button class="search-btn" onclick="searchGrocery()">Compare</button>
+      </div>
+      <div id="grocery-results" style="display:none;">
+        <div class="history-card">
+          <div class="chart-title">Price Comparison</div>
+          <div id="grocery-grid" class="price-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAB TAB -->
+    <div class="tab-content" id="tab-content-cab">
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;">Cab Fare Compare
+      </div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:24px;">Compare cab fares across Ola, Uber, Rapido,
+        Namma Yatri, and BluSmart.</div>
+      <div style="display:flex;gap:16px;margin-bottom:20px;">
+        <input type="number" id="cab-distance" class="search-bar" placeholder="Distance (km)" style="flex:1;" />
+        <input type="number" id="cab-duration" class="search-bar" placeholder="Duration (min)" style="flex:1;" />
+        <input type="number" id="cab-surge" class="search-bar" placeholder="Surge factor (e.g., 1.2)" style="flex:1;"
+          value="1.0" />
+        <button class="search-btn" onclick="compareCabs()">Compare</button>
+      </div>
+      <div id="cab-results" style="display:none;">
+        <div class="history-card">
+          <div class="chart-title">Fare Comparison</div>
+          <div id="cab-grid" class="price-grid"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FEATURES SECTION -->
+  <div class="section" id="features">
+    <div class="section-label">Why Costylyzer</div>
+    <div class="section-title">Every tool you need to<br>shop smarter.</div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(0,229,160,0.1);">📊</div>
+        <div class="feature-title">Price History Graph</div>
+        <div class="feature-desc">See 12-month price trends across all stores. Identify patterns, peaks, and the perfect
+          buy window.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,107,53,0.1);">🔔</div>
+        <div class="feature-title">Smart Price Alerts</div>
+        <div class="feature-desc">Set your target price. Get instant email/push notifications the moment it's reached.
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(124,110,245,0.1);">🤖</div>
+        <div class="feature-title">AI Buy Advisor</div>
+        <div class="feature-desc">Claude AI analyzes price trends and tells you whether to buy now or wait. No more
+          guesswork.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,179,71,0.1);">🏷️</div>
+        <div class="feature-title">Auto Coupons</div>
+        <div class="feature-desc">Discover and apply the best coupon codes automatically at checkout. Never miss a
+          discount.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(0,229,160,0.1);">🔄</div>
+        <div class="feature-title">Lookalike Finder</div>
+        <div class="feature-desc">Find identical products cheaper on other platforms. AI matches specs so you get the
+          exact same item.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,77,77,0.1);">🚕</div>
+        <div class="feature-title">Cab Comparison</div>
+        <div class="feature-desc">Compare Ola vs Uber vs Rapido fares in real-time. Always pick the cheapest ride.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRENDING SECTION -->
+  <div class="section" id="trending-section" style="border-top:1px solid var(--border);">
+    <div class="section-label">Hot Right Now</div>
+    <div class="section-title">Trending Searches</div>
+    <div class="trending-list" id="trending-home"></div>
+  </div>
+
+  <!-- COUPONS SECTION -->
+  <div class="section" id="coupons-section" style="border-top:1px solid var(--border);">
+    <div class="section-label">Save More</div>
+    <div class="section-title">Today's Best Coupons</div>
+    <div class="coupon-grid" id="coupon-home"></div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">Costylyzer<span style="color:var(--accent);">.</span></div>
+    <div class="footer-links">
+      <a href="#">About</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Blog</a><a href="#">API</a>
+    </div>
+    <div class="footer-copy">© 2025 Costylyzer · AI Price Intelligence</div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <script src="./script.js"></script>
+  <script>
+    // User dashboard specific code
+    const token = localStorage.getItem('authToken');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    if (!token || !user) {
+      window.location.href = '/login';
+    } else {
+      // Populate user info
+      document.getElementById('userName').textContent = user.name || 'User';
+      document.getElementById('userGreeting').textContent = `Hi, ${user.name || 'User'}!`;
+      document.getElementById('aiUserName').textContent = user.name || 'you';
+      document.getElementById('profileName').textContent = user.name || 'User Name';
+      document.getElementById('profileEmail').textContent = user.email || 'user@example.com';
+      document.getElementById('editName').value = user.name || '';
+      document.getElementById('editEmail').value = user.email || '';
+      document.getElementById('userInitial').textContent = (user.name || 'U').charAt(0).toUpperCase();
+
+      // Load user stats
+      loadUserStats();
+      loadUserAlerts();
+    }
+
+    function showProfile() {
+      const profileSection = document.getElementById('profile-section');
+      profileSection.style.display = profileSection.style.display === 'none' ? 'block' : 'none';
+      if (profileSection.style.display === 'block') {
+        profileSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    async function loadUserStats() {
+      try {
+        const response = await fetch('/api/watchlist', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (response.ok) {
+          const watchlist = await response.json();
+          document.getElementById('userWatchlistCount').textContent = watchlist.length;
+          document.getElementById('wl-count').textContent = watchlist.length;
+          document.getElementById('wl-count-tab').textContent = watchlist.length;
+        }
+      } catch (error) {
+        console.error('Error loading watchlist:', error);
+      }
+    }
+
+    async function loadUserAlerts() {
+      try {
+        const response = await fetch('/api/alerts', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (response.ok) {
+          const alerts = await response.json();
+          document.getElementById('userAlertsCount').textContent = alerts.length;
+          document.getElementById('alerts-count').textContent = alerts.length;
+        }
+      } catch (error) {
+        console.error('Error loading alerts:', error);
+      }
+    }
+
+    async function updateProfile() {
+      const name = document.getElementById('editName').value;
+      const currency = document.getElementById('editCurrency').value;
+      const notifications = document.getElementById('editNotifications').checked;
+
+      try {
+        const response = await fetch('/api/auth/update-profile', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ name, currency, notifications })
+        });
+
+        if (response.ok) {
+          const updatedUser = await response.json();
+          localStorage.setItem('user', JSON.stringify(updatedUser));
+          document.getElementById('userName').textContent = updatedUser.name;
+          document.getElementById('userGreeting').textContent = `Hi, ${updatedUser.name}!`;
+          showToast('Profile updated successfully!');
+        } else {
+          showToast('Failed to update profile');
+        }
+      } catch (error) {
+        showToast('Error updating profile');
+      }
+    }
+
+    function changePassword() {
+      // Implement password change modal or redirect
+      showToast('Password change feature coming soon!');
+    }
+  </script>
+</body>
+
+</html>
